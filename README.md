@@ -142,6 +142,9 @@ dotfiles/
 ├── herdr/                      # herdr（~/.config/herdr、ファイル単位でリンク）
 │   ├── config.toml
 │   ├── dev-layout.sh           # 開発用 4 ペインレイアウト
+│   ├── worktree-dev.sh         # git worktree を 4 ペインレイアウトで開く
+│   ├── tab-dev.sh              # 今の Workspace に 4 ペインのタブを開く
+│   ├── layout-lib.sh           # 上 3 つの共通関数
 │   └── yazi-popup.sh           # yazi ポップアップ
 ├── tmux/                       # tmux（~/.config/tmux、移行期間中のみ）
 │   ├── tmux.conf
@@ -530,6 +533,14 @@ herdr server reload-config  # 設定リロード（prefix+Shift+R でも可）
 | `dev ~/code/proj` | ディレクトリ指定 |
 | `dev ~/code/proj myname` | ディレクトリ + Workspace 名指定 |
 | `prefix + Shift+E` | herdr 内から現在のディレクトリでレイアウト起動 |
+| `prefix + c` | 今の Workspace に新しいタブをこのレイアウトで開く（`herdr/tab-dev.sh`） |
+
+**自作のキーを足すときの注意**: herdr 0.9.5 では、組み込みの `prefix + Shift+X` が `prefix + x`（Shift 無し）にも反応し、同じキーの自作のコマンドより先に動く（ドキュメントに記載なし、実際に起きたこと）。
+
+- `prefix + Shift+C` に組み込みの新規タブを置いたら、`prefix + c` の自作コマンドが動かなかった
+- `prefix + d` に自作コマンドを置いたら、組み込みの `prefix + Shift+D`（Workspace を閉じる）とぶつかって動かなかった
+
+自作のキーは、その英字の Shift 無しにも Shift 付きにも組み込みが無いものにする（今の空きは `a` `f` `i` `m` `u`）。タブバーの `+` は組み込みの 1 ペインのタブになるので使わない。
 
 同名 Workspace が既にあればフォーカスするだけ（tmux の `has-session` 相当）。複数プロジェクトは Workspace 名を変えて並行起動し、`prefix + w` または `prefix + Shift+1..9` で切り替える。
 
@@ -543,7 +554,7 @@ herdr server reload-config  # 設定リロード（prefix+Shift+R でも可）
 |------|------|
 | `prefix + v` | 左右にペイン分割 |
 | `prefix + s` / `prefix + -` | 上下にペイン分割 |
-| `prefix + c` | 新規タブ |
+| `prefix + c` | 新規タブ（4 ペイン。名前を付けて 1 ペインで開くなら `Ctrl+Alt+c` かタブバーの `+`） |
 | `prefix + x` | ペインを閉じる |
 | `prefix + Shift+X` | タブを閉じる |
 | `prefix + h/j/k/l` | ペイン移動 |
@@ -608,7 +619,38 @@ jq '.hooks.UserPromptSubmit' ~/.claude/settings.json
 | `prefix + Shift+N` | 新規 Workspace |
 | `prefix + Shift+W` | Workspace 名変更 |
 | `prefix + Shift+D` | Workspace を閉じる |
-| `prefix + Shift+G` | git worktree を新規 Workspace として開く |
+| `prefix + Shift+G` | git worktree を作って 4 ペインレイアウトで開く（下記） |
+| `prefix + Alt+d` | worktree の Workspace を閉じてチェックアウトを消す（確認あり、ブランチは残る） |
+
+#### worktree で並列開発
+
+同じリポジトリで複数の作業を並行させるときは、ブランチごとに git worktree を作り、
+1 worktree = 1 Workspace で開く（`herdr/worktree-dev.sh`）。同じディレクトリで claude を
+複数動かすと、片方の `git switch` でもう片方のファイルが入れ替わるのを避けるため。
+
+```
+サイドバー               画面（いま選んでいる Workspace だけが映る）
+┌──────────────────┐   ┌──────────────┬──────────────┐
+│ repo           ●  │   │    nvim      │    claude    │
+│ repo:feat/a    ●  │ → ├──────────────┼──────────────┤
+│ repo:fix/b     ●  │   │    shell     │    shell     │
+└──────────────────┘   └──────────────┴──────────────┘
+```
+
+| 操作 | 方法 |
+|------|------|
+| 作る | `prefix + Shift+G` でブランチ名と元（空なら `origin/main` など）を入力 |
+| 作る（claude に頼む） | 「`feat/xxx` の worktree を作って」→ スキル `herdr-worktree` が `worktree-dev.sh` を呼ぶ |
+| 作る（シェル） | リポジトリの中で `~/.config/herdr/worktree-dev.sh feat/xxx [base]` |
+| 切り替える | サイドバーの通知（🔴 入力待ち）を見て `prefix + o`、または `prefix + w` / `prefix + Shift+1..9` |
+| 片付ける | その Workspace で `prefix + Alt+d` |
+
+- Workspace 名は `<repo>:<branch>`、置き場所は `~/.herdr/worktrees/<repo>/<branch>`
+- ブランチが既にあれば、そのブランチの worktree を開く（同名の Workspace があればフォーカスするだけ）
+- リポジトリ本体を herdr で開いていない状態で作ると、本体の Workspace も 1 つできる
+- **worktree には commit 済みのファイルしか入らない**。`.env` などの未追跡ファイルは手で持っていく。
+  terraform のリポジトリは `.terraform/` が無いので `terraform init` からやり直し
+- claude 用のスキルは `claude/skills/herdr-worktree/`（`install.sh` が `~/.claude/skills/` にリンク）
 
 #### コピーモード
 

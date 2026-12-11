@@ -59,6 +59,14 @@ if [ -d "claude" ]; then
             ln -snfv ${PWD}/"$f" ~/.claude/hooks/
         done
     fi
+
+    # スキル（手元だけのスキルと同居させるためディレクトリ単位でリンク）
+    if [ -d "claude/skills" ]; then
+        mkdir -p ~/.claude/skills
+        for d in claude/skills/*/; do
+            ln -snfv ${PWD}/"${d%/}" ~/.claude/skills/
+        done
+    fi
 fi
 
 # herdr: Claude Code 連携フック（~/.claude/hooks/herdr-agent-state.sh を生成し、

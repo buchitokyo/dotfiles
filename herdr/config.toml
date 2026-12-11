@@ -80,10 +80,16 @@ resize_mode     = "prefix+r"    # 入ってから h/j/k/l で連続リサイズ
 previous_tab = ["prefix+p", "ctrl+alt+["]
 next_tab     = ["prefix+n", "ctrl+alt+]"]
 switch_tab   = "prefix+1..9"
-new_tab      = ["prefix+c", "ctrl+alt+c"]
+# 名前を聞く 1 ペインのタブ（タブバーの + も同じ）。prefix+c は下の tab-dev.sh（4 分割）。
+# prefix+shift+c にすると prefix+c を押しても組み込みのほうが動いたので、prefix の付くキーは使わない
+new_tab      = "ctrl+alt+c"
 
 # ワークスペース（= 旧 tmux session）
 switch_workspace = "prefix+shift+1..9"
+
+# worktree（作成は下の [[keys.command]] の worktree-dev.sh に差し替え）
+new_worktree    = ""                # 既定の prefix+shift+g（1 ペインで開く）を外す
+remove_worktree = "prefix+alt+d"    # 確認のうえワークスペースを閉じてチェックアウトを消す（ブランチは残る）。prefix+shift+x は close_tab
 
 # エージェント直行（旧 toggle-claude-pane.sh の代替）
 focus_agent    = "prefix+alt+1..9"
@@ -123,6 +129,22 @@ command = "exec \"${SHELL:-sh}\""
 description = "scratch shell"
 width = "80%"
 height = "80%"
+
+# 今のワークスペースに新しいタブを開発レイアウトで開く（1 ペインのタブは prefix+shift+c）
+[[keys.command]]
+key = "prefix+c"
+type = "shell"
+command = "~/.config/herdr/tab-dev.sh"
+description = "new tab (dev layout)"
+
+# git worktree を作って開発レイアウトで開く（ブランチ名を聞く）
+[[keys.command]]
+key = "prefix+shift+g"
+type = "popup"
+command = "~/.config/herdr/worktree-dev.sh --prompt"
+description = "new worktree (dev layout)"
+width = "60%"
+height = "30%"
 
 # 開発レイアウト一括起動（旧 dev-layout.sh）
 [[keys.command]]
