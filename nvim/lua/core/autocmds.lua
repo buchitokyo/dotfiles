@@ -115,3 +115,23 @@ autocmd("TextYankPost", {
     vim.highlight.on_yank({ timeout = 200 })
   end,
 })
+
+-- ============================================
+-- 外部（別ペインの Claude など）での変更を取り込む
+-- ============================================
+local external_changes = augroup("ExternalChanges", { clear = true })
+
+autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
+  group = external_changes,
+  callback = function()
+    -- 開いているバッファを読み直す（autoread は checktime が呼ばれないと効かない）
+    if vim.fn.getcmdwintype() == "" then
+      vim.cmd("checktime")
+    end
+    -- neo-tree のツリーと git の状態を更新する（file watcher は git の変化を拾わない）
+    local ok, manager = pcall(require, "neo-tree.sources.manager")
+    if ok then
+      manager.refresh("filesystem")
+    end
+  end,
+})
