@@ -78,6 +78,7 @@
       "effortLevel": "xhigh"
     }
   },
+  "cleanupPeriodDays": 30,
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark"
