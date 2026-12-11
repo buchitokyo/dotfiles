@@ -96,8 +96,11 @@ function y() {
 # 天気予報
 alias wttr='(){ curl -H "Accept-Language: ${LANG%_*}" --compressed "wttr.in/${1:-Tokyo}" }'
 
-# cd後に自動でls
-function chpwd() { eza -a --icons }
+# cd後に自動でls（端末で使うときだけ。Claude Code などのエージェントのシェルでは動かさない）
+function chpwd() {
+  [[ -t 1 && -z $CLAUDECODE ]] || return 0
+  eza -a --icons
+}
 
 # ============================================
 # Sheldon (プラグイン) - キャッシュ版
