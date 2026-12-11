@@ -51,6 +51,7 @@ fi
 if [ -d "claude" ]; then
     mkdir -p ~/.claude
     ln -snfv ${PWD}/claude/settings.json ~/.claude/settings.json
+    ln -snfv ${PWD}/claude/CLAUDE.md ~/.claude/CLAUDE.md
 
     # フック（herdr が管理する herdr-agent-state.sh と同居させるためファイル単位でリンク）
     if [ -d "claude/hooks" ]; then
