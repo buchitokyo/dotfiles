@@ -47,11 +47,11 @@
       "Edit(**/secrets/**)"
     ]
   },
-  "model": "opus[1m]",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "*",
+        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
@@ -72,6 +72,11 @@
         ]
       }
     ]
+  },
+  "modelSettings": {
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
+    }
   },
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
