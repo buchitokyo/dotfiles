@@ -19,8 +19,6 @@
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)",
-      "Bash(git push:*)",
       "Bash(git pull:*)",
       "Bash(git branch:*)",
       "Bash(git checkout:*)",
@@ -44,7 +42,19 @@
       "Read(**/*.pem)",
       "Edit(.env)",
       "Edit(.env.*)",
-      "Edit(**/secrets/**)"
+      "Edit(**/secrets/**)",
+      "Bash(terraform destroy *)",
+      "Bash(*terraform * destroy*)",
+      "Bash(*terraform*-destroy*)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(*git * commit*)",
+      "Bash(*git * push*)",
+      "Bash(gh pr create *)",
+      "Bash(terraform apply *)",
+      "Bash(*terraform * apply*)"
     ]
   },
   "model": "opus",
@@ -81,5 +91,12 @@
   "cleanupPeriodDays": 30,
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
-  "theme": "dark"
+  "theme": "dark",
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    }
+  }
 }
